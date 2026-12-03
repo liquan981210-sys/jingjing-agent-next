@@ -1,0 +1,39 @@
+# 构建产物与本地配置，一律不入库
+dist/
+build/
+.gradle/
+.build-tools/
+.build.*/
+*.apk
+*.apk.bak
+*.class
+*.dex
+classes.jar
+classes*.jar
+
+# 签名密钥：绝不入库
+*.jks
+*.keystore
+*.p12
+local.properties
+signing.properties
+secrets.properties
+
+# 大体积运行时（按需自行放入）
+src/main/assets/rootfs-ubuntu.tar.xz
+
+# 前端依赖与缓存
+ui/node_modules/
+ui/dist-android/
+ui/dist-lib/
+ui/.vite/
+ui/tsconfig.tsbuildinfo
+
+# 日志与临时
+*.log
+backups/
+*.bak
+*.orig
+*.rej
+.DS_Store
+Thumbs.db

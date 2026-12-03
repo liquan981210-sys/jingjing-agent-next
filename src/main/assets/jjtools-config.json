@@ -1,0 +1,7 @@
+{
+  "provider": "bing",
+  "api_key": "",
+  "base_url": "",
+  "fallback_to_bing": true,
+  "max_results": 8
+}
