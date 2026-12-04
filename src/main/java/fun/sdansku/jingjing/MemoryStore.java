@@ -23,7 +23,7 @@ public final class MemoryStore extends SQLiteOpenHelper {
     public static final String KIND_FACT = "fact";
 
     private static final String DATABASE_NAME = "jingjing_memory.db";
-    private static final int DATABASE_VERSION = 5;
+    private static final int DATABASE_VERSION = 6;
     static final String TABLE = "memos";
     static final String KB_TABLE = "kb";
     private static final String SCOPE_WHERE = "scope = ?";
@@ -51,11 +51,14 @@ public final class MemoryStore extends SQLiteOpenHelper {
                 + "source TEXT, "
                 + "last_used INTEGER)");
         db.execSQL("CREATE INDEX IF NOT EXISTS memos_scope_id ON " + TABLE + " (scope, id)");
+        // 知识库按房间隔离：scope 为会话键；历史行迁移后默认为空串（历史共享桶）
         db.execSQL("CREATE TABLE IF NOT EXISTS " + KB_TABLE + " ("
                 + "id INTEGER PRIMARY KEY AUTOINCREMENT, "
                 + "question TEXT NOT NULL, "
                 + "answer TEXT NOT NULL, "
-                + "created INTEGER NOT NULL)");
+                + "created INTEGER NOT NULL, "
+                + "scope TEXT NOT NULL DEFAULT '')");
+        db.execSQL("CREATE INDEX IF NOT EXISTS kb_scope_id ON " + KB_TABLE + " (scope, id)");
     }
 
     /**

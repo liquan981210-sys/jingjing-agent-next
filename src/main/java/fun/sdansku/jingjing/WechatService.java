@@ -69,6 +69,13 @@ public final class WechatService extends Service implements UiSendActions.Host {
     private CommandRouter router;
     /** 微信桥；包级可见，拆出去的表情同步需要发只读请求。 */
     BridgeServer bridge;
+    /** 当前前台服务实例：供面板“用微信代发”调用（onCreate 赋值，onDestroy 清空）。 */
+    static volatile WechatService CURRENT;
+
+    /** 用微信把这句原样发到指定会话（面板群聊窗口的输入框走这里）。 */
+    boolean sendSayTo(String talker /* 会话 */, String text /* 正文 */) {
+        return bridge != null && bridge.sendSay("ui_" + System.currentTimeMillis(), talker, text);
+    }
     private ReplyEngine engine;
     private MessagePipeline pipeline;
     private AgentLink agentLink;
@@ -178,15 +185,15 @@ public final class WechatService extends Service implements UiSendActions.Host {
                 store.close();
             }
         }
-        @Override public int kbCount() {
+        @Override public int kbCount(String scope) {
             MemoryStore store = new MemoryStore(WechatService.this);
-            try { return new KnowledgeStore(store).count(); }
+            try { return new KnowledgeStore(store).count(scope); }
             finally { store.close(); }
         }
-        @Override public String kbAdd(String question, String answer) {
+        @Override public String kbAdd(String question, String answer, String scope) {
             MemoryStore store = new MemoryStore(WechatService.this);
             try {
-                long kid = new KnowledgeStore(store).add(question, answer);
+                long kid = new KnowledgeStore(store).add(question, answer, scope);
                 Log.i(TAG, "kb_add id=" + kid);
                 return "已添加知识 #" + kid;
             } catch (RuntimeException e) {
@@ -195,13 +202,13 @@ public final class WechatService extends Service implements UiSendActions.Host {
                 store.close();
             }
         }
-        @Override public String kbSearch(String query) {
+        @Override public String kbSearch(String query, String scope) {
             MemoryStore store = new MemoryStore(WechatService.this);
             try {
                 KnowledgeStore kb = new KnowledgeStore(store);
-                int total = kb.count();
+                int total = kb.count(scope);
                 java.util.List<KnowledgeStore.Entry> list = (query == null || query.trim().isEmpty())
-                        ? kb.list(8) : kb.search(query, 8);
+                        ? kb.list(8, scope) : kb.search(query, 8, scope);
                 if (list.isEmpty()) return "知识库共 " + total + " 条，未命中";
                 StringBuilder sb = new StringBuilder("知识库共 ").append(total).append(" 条：\n");
                 for (KnowledgeStore.Entry e : list) {
@@ -214,10 +221,10 @@ public final class WechatService extends Service implements UiSendActions.Host {
                 store.close();
             }
         }
-        @Override public String kbDelete(long id) {
+        @Override public String kbDelete(long id, String scope) {
             MemoryStore store = new MemoryStore(WechatService.this);
             try {
-                int n = new KnowledgeStore(store).delete(id);
+                int n = new KnowledgeStore(store).delete(id, scope);
                 Log.i(TAG, "kb_del id=" + id + " n=" + n);
                 return n > 0 ? "已删除 #" + id : "未找到 #" + id;
             } finally {
@@ -229,6 +236,7 @@ public final class WechatService extends Service implements UiSendActions.Host {
 
     @Override public void onCreate() {
         super.onCreate();
+        CURRENT = this;
         // 通知、动作与状态组件必须先就位：onCreate 一开头就要创建通知渠道。
         notify = new ServiceNotify(this);
         actions = new ServiceActions(this);
@@ -433,6 +441,7 @@ public final class WechatService extends Service implements UiSendActions.Host {
     }
 
     @Override public void onDestroy() {
+        if (CURRENT == this) CURRENT = null;
         beat.removeCallbacks(beatTask);
         prefs().edit().putBoolean("wechat_connected", false).putString("wechat_wxver", "").apply();
         bridge.stop();

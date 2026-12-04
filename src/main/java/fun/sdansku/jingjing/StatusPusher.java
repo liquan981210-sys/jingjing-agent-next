@@ -134,7 +134,7 @@ final class StatusPusher {
                 int memoN = 0;
                 MemoryStore ms = new MemoryStore(activity);
                 try {
-                    for (KnowledgeStore.Entry k : new KnowledgeStore(ms).list(100)) {
+                    for (KnowledgeStore.Entry k : new KnowledgeStore(ms).list(100, "")) {
                         kbArr.put(new JSONObject().put("id", k.id).put("q", k.question).put("a", k.answer));
                     }
                     android.database.Cursor mc = ms.getReadableDatabase().rawQuery("SELECT COUNT(*) FROM memos", null);
@@ -209,7 +209,7 @@ final class StatusPusher {
             }
             int kbN = 0;
             MemoryStore ms = new MemoryStore(activity);
-            try { kbN = new KnowledgeStore(ms).count(); } catch (RuntimeException ignored) {} finally { ms.close(); }
+            try { kbN = new KnowledgeStore(ms).count(""); } catch (RuntimeException ignored) {} finally { ms.close(); }
             activity.emit("__nativeStatus", new JSONObject()
                     .put("state", prefs.getString("wechat_state", "尚未收到微信连接"))
                     .put("enabled", prefs.getBoolean("wechat_enabled", false))

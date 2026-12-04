@@ -105,6 +105,29 @@ public final class WebBridge {
             }
         }
 
+        /** 面板群聊窗口：把输入框的内容用微信原样发到指定会话（不走模型）。 */
+        @JavascriptInterface public void sendWechat(String id, String talker, String text) {
+            if (!validId(id)) return;
+            String tk = talker == null ? "" : talker.trim();
+            if (tk.isEmpty() || tk.length() > 200
+                    || (!tk.startsWith("wxid_") && !tk.endsWith("@chatroom"))) {
+                activity.result(id, "", "会话无效");
+                return;
+            }
+            String body = text == null ? "" : text.trim();
+            if (body.isEmpty() || body.length() > MainActivity.MAX_MESSAGE) {
+                activity.result(id, "", "消息为空或过长");
+                return;
+            }
+            WechatService svc = WechatService.CURRENT;
+            if (svc == null) {
+                activity.result(id, "", "微信服务未启动");
+                return;
+            }
+            boolean ok = svc.sendSayTo(tk, body);
+            activity.result(id, ok ? "ok" : "", ok ? "" : "微信桥未连接，未发送");
+        }
+
         @JavascriptInterface public void cancel(String id) {
             synchronized (activity.gate) {
                 MainActivity.ReplyTask task = activity.replies.get(id);
@@ -228,7 +251,7 @@ public final class WebBridge {
                 if (activity.destroyed) return;
                 MemoryStore ms = new MemoryStore(activity);
                 try {
-                    long kid = new KnowledgeStore(ms).add(question, answer);
+                    long kid = new KnowledgeStore(ms).add(question, answer, "");
                     activity.runOnUiThread(() -> { activity.status.publishStatus(); activity.status.publishControlData(); });
                     activity.toast("已添加知识 #" + kid, false);
                 } catch (RuntimeException e) {
@@ -241,7 +264,7 @@ public final class WebBridge {
                 if (activity.destroyed) return;
                 MemoryStore ms = new MemoryStore(activity);
                 try {
-                    new KnowledgeStore(ms).delete(id);
+                    new KnowledgeStore(ms).delete(id, "");
                     activity.runOnUiThread(() -> { activity.status.publishStatus(); activity.status.publishControlData(); });
                     activity.toast("已删除知识 #" + id, false);
                 } finally { ms.close(); }
@@ -434,6 +457,15 @@ public final class WebBridge {
     }
 
     static String sessionKey(String session) {
+        if (session == null) return null;
+        // 绑定真实微信会话（面板试聊）：直接落到该房间的会话键，与微信侧共用记忆
+        if (session.startsWith("wechat:")) {
+            String normalized = ScopeKey.normalize(session);
+            return normalized == null ? "ui:unknown" : normalized;
+        }
+        if (session.startsWith("wxid_") || session.endsWith("@chatroom")) {
+            return ScopeKey.check(ScopeKey.of(ScopeKey.accountForScope(), session), session);
+        }
         // Store trims keys and rejects NUL. Escape only the reserved marker, NUL and
         // terminal trim characters so arbitrary JS session strings remain distinct.
         StringBuilder key = new StringBuilder("ui:");

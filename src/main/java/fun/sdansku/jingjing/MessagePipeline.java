@@ -163,6 +163,10 @@ final class MessagePipeline {
             seen.put(id, Boolean.TRUE);
             if (seen.size() > MAX_SEEN) seen.remove(seen.keySet().iterator().next());
         }
+        // 总闸只在这里算一次房间身份，后续分支统一用 room，不再传 account+talker 裸串
+        final RoomSession room = RoomRegistry.getOrCreate(account, talker);
+        {
+        }
 
         // 白名单已通过：从这里开始每条消息都进「最近消息流水」，
         // 之后不管是被规则跳过还是真的回了，都能在控制中心看到，不再「漏消息」。
@@ -396,7 +400,7 @@ final class MessagePipeline {
                 InboundLog.logIn(text, patInput, "drop:maibot_pat");
                 return;
             }
-            engine.enqueue(id, account, talker, sender, patInput, now, sendPat, null, null, null,
+            engine.enqueue(room, id, sender, patInput, now, sendPat, null, null, null,
                     false, inboxId);
             return;
         }
@@ -440,7 +444,7 @@ final class MessagePipeline {
             boolean send = prefs.getBoolean("wechat_auto_send", false);
             if (!forwardToAgent(id, account, talker, sender, o.optString("nick", ""), body, imageData)) {
                 InboundLog.logIn(text, body, "model");
-                engine.enqueue(id, account, talker, sender, body, now, send, imageData, voiceWav, voiceTrans,
+                engine.enqueue(room, id, sender, body, now, send, imageData, voiceWav, voiceTrans,
                         waitRecentImage, inboxId);
                 policy.onBotSpoke(talker, now);
             }
@@ -493,7 +497,7 @@ final class MessagePipeline {
             boolean send = prefs.getBoolean("wechat_auto_send", false);
             if (!forwardToAgent(batch.last().id, fAccount, fTalker, batch.last().sender, fNick, merged, batch.imageData())) {
                 InboundLog.logIn(merged, merged, n > 1 ? "model(合并" + n + "条)" : "model");
-                engine.enqueue(batch.last().id, fAccount, fTalker, batch.last().sender, merged, at,
+                engine.enqueue(RoomRegistry.getOrCreate(fAccount, fTalker), batch.last().id, batch.last().sender, merged, at,
                         send, batch.imageData(), null, null, batch.waitRecentImage(), batch.last().inboxId);
                 policy.onBotSpoke(fTalker, at);
             }

@@ -50,7 +50,8 @@ final class ReplyMemory {
         }
         if ("search_kb".equals(toolName)) {
             KnowledgeStore kb /* 本地知识召回块 */ = new KnowledgeStore(memory);
-            List<KnowledgeStore.Entry> hits /* 当前范围内召回的资料 */ = q.isEmpty() ? kb.list(6) : kb.search(q, 5);
+            List<KnowledgeStore.Entry> hits /* 当前范围内召回的资料 */ =
+                    q.isEmpty() ? kb.list(6, scope) : kb.search(q, 5, scope);
             Log.i(TAG, "tool_kb n=" + hits.size());
             if (hits.isEmpty()) return "知识库未命中相关条目。";
             StringBuilder sb /* 待组装文本缓冲 */ = new StringBuilder();

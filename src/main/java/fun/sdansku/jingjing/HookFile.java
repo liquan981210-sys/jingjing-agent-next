@@ -94,6 +94,125 @@ final class HookFile {
         });
     }
 
+    /** 抓 HTTP 层 URL：只看 CDN 相关，用于确认文件下载是否经过 Java 网络栈。 */
+    static void hookHttpUrls() {
+        try {
+            XposedBridge.hookAllMethods(java.net.URL.class, "openConnection",
+                    new de.robv.android.xposed.XC_MethodHook() {
+                        @Override protected void afterHookedMethod(MethodHookParam p) {
+                            try {
+                                if (!HookState.diag) return;
+                                String u = String.valueOf(p.thisObject);
+                                if (u.contains("cdn.weixin") || u.contains("encrypted_query_param")
+                                        || u.contains("/c2c")) {
+                                    XposedBridge.log("鲸鲸: http_url " + u);
+                                }
+                            } catch (Throwable ignored) {
+                            }
+                        }
+                    });
+            XposedBridge.log("鲸鲸: http_hook ok");
+        } catch (Throwable t) {
+            XposedBridge.log("鲸鲸: http_hook fail " + t.getClass().getSimpleName());
+        }
+    }
+
+    /** 关注的文件后缀：只自动回读这些类型的下载结果。 */
+    private static final java.util.Set<String> WATCH_SUFFIX = new java.util.HashSet<>(
+            java.util.Arrays.asList("md", "txt", "csv", "json", "log", "docx", "pdf", "xlsx", "zip"));
+
+    /**
+     * hook 下载参数对象：微信点开文件/图片时会构造 d70.c(fileMsg, mediaId, downloadPath)，
+     * 从这里拿到"文件将要落到哪"，随后轮询该路径，出现即回读。
+     */
+    static void hookDownloadParams() {
+        if (HookState.dlWatched) return;
+        HookState.dlWatched = true;
+        try {
+            Class<?> c = de.robv.android.xposed.XposedHelpers.findClass("d70.c", HookState.loader);
+            de.robv.android.xposed.XposedBridge.hookAllConstructors(c, new de.robv.android.xposed.XC_MethodHook() {
+                @Override protected void afterHookedMethod(MethodHookParam p) {
+                    try {
+                        Object o = de.robv.android.xposed.XposedHelpers.getObjectField(p.thisObject, "f252401c");
+                        if (!(o instanceof String)) return;
+                        String _p = (String) o;
+                        try {
+                            if (!HookState.diag) return;
+                            StackTraceElement[] st = new Throwable().getStackTrace();
+                            StringBuilder sb = new StringBuilder("鲸鲸: dl_stack path=" + _p);
+                            for (int i = 0; i < Math.min(12, st.length); i++) {
+                                sb.append(" | ").append(st[i].getClassName()).append('.').append(st[i].getMethodName());
+                            }
+                            XposedBridge.log(sb.toString());
+                        } catch (Throwable ignored) {
+                        }
+                        watchDownloaded(_p);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            XposedBridge.log("鲸鲸: dl_hook ok");
+        } catch (Throwable t) {
+            XposedBridge.log("鲸鲸: dl_hook fail " + t.getClass().getSimpleName());
+        }
+    }
+
+    /** 轮询下载目标路径；文件稳定出现后读取并回传模块。 */
+    static void watchDownloaded(final String path) {
+        if (path == null || path.isEmpty()) return;
+        String lower = path.toLowerCase();
+        int dot = lower.lastIndexOf('.');
+        String suffix = dot < 0 ? "" : lower.substring(dot + 1);
+        if (!WATCH_SUFFIX.contains(suffix)) return;
+        if (!HookState.dlSeen.add(path)) return;
+        if (HookState.dlSeen.size() > 200) HookState.dlSeen.clear();
+        XposedBridge.log("鲸鲸: dl_watch path=" + path);
+        new Thread(() -> {
+            try {
+                File f = new File(path);
+                long last = -1L;
+                int stable = 0;
+                for (int i = 0; i < 80; i++) {
+                    Thread.sleep(500);
+                    if (f.exists() && f.length() > 0) {
+                        if (f.length() == last) {
+                            if (++stable >= 2) break;
+                        } else {
+                            stable = 0;
+                            last = f.length();
+                        }
+                    }
+                }
+                if (!f.exists() || f.length() <= 0) {
+                    XposedBridge.log("鲸鲸: dl_miss " + path);
+                    return;
+                }
+                long len = f.length();
+                if (len > 8L * 1024 * 1024) {
+                    XposedBridge.log("鲸鲸: dl_too_big " + len);
+                    return;
+                }
+                byte[] raw = new byte[(int) len];
+                try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+                    int off = 0;
+                    while (off < raw.length) {
+                        int r = in.read(raw, off, raw.length - off);
+                        if (r < 0) break;
+                        off += r;
+                    }
+                }
+                org.json.JSONObject ff = new org.json.JSONObject();
+                ff.put("t", "file");
+                ff.put("name", f.getName());
+                ff.put("b64", Base64.encodeToString(raw, Base64.NO_WRAP));
+                if (HookState.net.connected) HookState.net.send(ff.toString());
+                XposedBridge.log("鲸鲸: dl_auto_read name=" + f.getName() + " bytes=" + raw.length);
+            } catch (Throwable t) {
+                XposedBridge.log("鲸鲸: dl_watch fail " + t.getClass().getSimpleName());
+            }
+        }, "jingjing-dlwatch").start();
+    }
+
     /** 只保留安全字符，去掉任何路径成分。 */
     static String sanitize(String name) {
         if (name == null) return "file.txt";

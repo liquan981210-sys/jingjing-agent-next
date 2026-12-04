@@ -51,6 +51,12 @@ final class ScopeKey {
         return a == null ? "" : cleanId(a);
     }
 
+    /** 对外暴露的回退账号：面板试聊绑定真实会话时用它补账号段。 */
+    static String accountForScope() {
+        String a = fallbackAccount();
+        return a.isEmpty() ? SELF : a;
+    }
+
     /** 唯一生成入口：account 为空归到 self，talker 做结构清洗。 */
     static String of(String account, String talker) {
         String a = cleanId(account);

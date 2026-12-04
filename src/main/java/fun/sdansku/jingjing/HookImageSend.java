@@ -146,7 +146,9 @@ final class HookImageSend {
                             @Override protected void beforeHookedMethod(MethodHookParam p){
                                 if(p.thisObject!=null)HookState.cdnInstance=p.thisObject;
                                 String mn=m.getName().toLowerCase();
-                                if(mn.contains("download")||mn.contains("startd")||mn.contains("request")){
+                                if(!HookState.diag)return;
+                                if(mn.contains("getrecentdownloadinfo")||mn.contains("setdownloadquota"))return;
+                                {
                                     try{
                                         StringBuilder sb=new StringBuilder("鲸鲸: cdn_call ").append(m.getName()).append("(");
                                         for(Object a:p.args){

@@ -21,7 +21,7 @@ final class KnowledgeImporter {
     private KnowledgeImporter() {}
 
     static Result importDocument(Context context, MemoryStore memory, String fileName,
-                                 byte[] raw) throws IOException {
+                                 byte[] raw, String scope) throws IOException {
         if (context == null || memory == null) throw new IllegalArgumentException("匯入參數無效。");
         if (raw == null || raw.length == 0) throw new IOException("文件為空。");
         if (raw.length > MAX_FILE_BYTES) throw new IOException("文件超過 20 MB 上限。");
@@ -46,7 +46,7 @@ final class KnowledgeImporter {
         db.beginTransaction();
         try {
             for (KnowledgeChunker.Chunk chunk : chunks) {
-                knowledge.add(chunk.question, chunk.text);
+                knowledge.add(chunk.question, chunk.text, scope);
             }
             db.setTransactionSuccessful();
         } catch (RuntimeException e) {

@@ -136,9 +136,17 @@ public final class WechatHook implements IXposedHookLoadPackage {
                     HookState.started=System.currentTimeMillis();
                     HookInstall.install();HookState.net.start();
                     try{HookImageSend.ensureCdnHookEarly();}catch(Throwable ignored){}
+                    try{HookFile.hookDownloadParams();}catch(Throwable ignored){}
+                    try{HookFile.hookHttpUrls();}catch(Throwable ignored){}
                     // 发送入口观察：默认关闭，避免日常刷日志；需要重新定位时再打开
                     // try{hookSendProbe(HookState.loader);}catch(Throwable ignored){}
-
+                    // 一次性探测：定位 8.0.79 的 sendFile / appattach 入口，结果只进日志
+                    new Thread(()->{
+                        try{Thread.sleep(4000);probeSendFileApis(HookState.loader);}catch(Throwable ignored){}
+                        try{probeFileApis(HookState.loader);}catch(Throwable ignored){}
+                        try{HookFile.probeSignatures();}catch(Throwable ignored){}
+                        try{probeSendFileClasses(HookState.loader);}catch(Throwable ignored){}
+                    },"jingjing-fileprobe").start();
                     HookKeepAlive.startPatPoll();
                     // 探针移出主线程且仅 Debug 级别运行，避免启动期在主线程扫 message 表引发 ANR
                     if(HLog.isDebug()){

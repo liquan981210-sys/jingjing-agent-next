@@ -1,0 +1,125 @@
+/* Minimal shared layout helpers (HyperOS / Miuix shell owns colors & controls) */
+.jj-pill-btn {
+  border: 1px solid var(--hx-hairline, rgba(0, 0, 0, .06));
+  background: var(--hx-card, #fff);
+  color: inherit;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 12px;
+}
+.jj-icon {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid var(--hx-hairline, rgba(0, 0, 0, .06));
+  border-radius: 50%;
+  background: var(--hx-card, #fff);
+  color: inherit;
+}
+.jj-icon:disabled {
+  opacity: .35;
+}
+.jj-input,
+.jj-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(127, 127, 127, .1);
+  color: inherit;
+  padding: 10px 12px;
+  font-size: 14px;
+  outline: none;
+}
+.jj-textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+.jj-tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  margin-right: 6px;
+  background: rgba(127, 127, 127, .12);
+  color: var(--hx-muted, #8c8c8c);
+}
+.jj-empty {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--hx-muted, #8c8c8c);
+}
+.jj-kicker {
+  font-size: 10px;
+  letter-spacing: 1.4px;
+  font-weight: 600;
+  color: var(--hx-muted, #8c8c8c);
+}
+.jj-row-sub {
+  font-size: 12px;
+  color: var(--hx-muted, #8c8c8c);
+  margin-top: 2px;
+  line-height: 1.4;
+  word-break: break-word;
+}
+.jj-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 20px;
+  background: #E0E0E0;
+  position: relative;
+  flex-shrink: 0;
+  border: 0;
+  transition: background .18s;
+}
+.hx-app.dark .jj-switch {
+  background: #4A4A4A;
+}
+.jj-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .2);
+  transition: transform .18s;
+}
+.jj-switch:checked {
+  background: var(--hx-accent, #3482FF);
+}
+.jj-switch:checked::after {
+  transform: translateX(18px);
+}
+.jj-primary-btn {
+  width: 100%;
+  border: 0;
+  border-radius: 16px;
+  background: var(--hx-accent, #3482FF);
+  color: #fff;
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.jj-btn-pair {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.jj-btn-pair .jj-primary-btn {
+  flex: 1;
+}
+.jj-field label {
+  display: block;
+  font-size: 12px;
+  color: var(--hx-muted, #8c8c8c);
+  margin: 0 0 6px 2px;
+}

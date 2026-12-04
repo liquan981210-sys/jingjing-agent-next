@@ -39,10 +39,10 @@ final class CommandRouter {
         boolean sendPlain(String id, String text);
         void clearHistory(String scope);
         String exportMemory();
-        int kbCount();
-        String kbAdd(String question, String answer);
-        String kbSearch(String query);
-        String kbDelete(long id);
+        int kbCount(String scope);
+        String kbAdd(String question, String answer, String scope);
+        String kbSearch(String query, String scope);
+        String kbDelete(long id, String scope);
         String dailyDigest(String talker);
         void pushCfg();
     }
@@ -351,19 +351,19 @@ final class CommandRouter {
                 reply(id, "用法：/加知识 问题|答案", talker, sender);
                 return true;
             }
-            reply(id, host.kbAdd(arg.substring(0, bar), arg.substring(bar + 1)), talker, sender);
+            reply(id, host.kbAdd(arg.substring(0, bar), arg.substring(bar + 1), kbScope(account, talker)), talker, sender);
             return true;
         }
         if ("查知识".equals(cmd) || "kb".equals(cmd)) {
             if (!admin(p, account, talker, sender)) return true;
-            reply(id, host.kbSearch(argument(body)), talker, sender);
+            reply(id, host.kbSearch(argument(body), kbScope(account, talker)), talker, sender);
             return true;
         }
         if ("删知识".equals(cmd) || "kb_del".equals(cmd)) {
             if (!admin(p, account, talker, sender)) return true;
             try {
                 long kid = Long.parseLong(argument(body).trim());
-                reply(id, host.kbDelete(kid), talker, sender);
+                reply(id, host.kbDelete(kid, kbScope(account, talker)), talker, sender);
             } catch (NumberFormatException e) {
                 reply(id, "用法：/删知识 条目ID", talker, sender);
             }
@@ -401,7 +401,7 @@ final class CommandRouter {
                 + "\n版本：" + host.appVersion()
                 + "\n模型：" + host.modelName()
                 + "\n白名单：" + host.allowCount() + " 条"
-                + "\n知识库：" + host.kbCount() + " 条"
+                + "\n知识库：" + host.kbCount("") + " 条"
                 + "\n冷却：" + clamp(p.getInt("wechat_cooldown_sec", DEFAULT_COOLDOWN_SEC), 0, 3600) + " 秒"
                 + "\n每日配额：" + clamp(p.getInt("wechat_daily_quota", DEFAULT_DAILY_QUOTA), 0, 1000) + " 条"
                 + "\n今日已回：" + repliesToday() + " 条";
@@ -415,6 +415,11 @@ final class CommandRouter {
      * @param sender 本轮真实请求者
      * @return 是否具备本账号下的管理权限
      */
+    /** 指令作用到当前会话房间：知识库读写一律带这个 scope。 */
+    private static String kbScope(String account, String talker) {
+        return ScopeKey.check(ScopeKey.of(account, talker), talker);
+    }
+
     private boolean admin(SharedPreferences p, String account, String talker, String sender) {
         // 授权结果只来自统一策略；白名单和群 ID 都不授予管理员身份。
         boolean authorized = p.getBoolean("wechat_connected", false)

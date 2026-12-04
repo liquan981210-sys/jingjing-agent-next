@@ -30,13 +30,13 @@ final class FileImport {
         this.activity = activity;
     }
 
-    void importKnowledgeDocument(Uri uri) {
+    void importKnowledgeDocument(Uri uri, String scope) {
         MemoryStore ms = new MemoryStore(activity);
         try {
             String name = displayName(uri);
             byte[] raw = readBoundedDocument(uri, KnowledgeImporter.MAX_FILE_BYTES);
             KnowledgeImporter.Result result = KnowledgeImporter.importDocument(
-                    activity, ms, name, raw);
+                    activity, ms, name, raw, scope);
             activity.runOnUiThread(() -> { activity.status.publishStatus(); activity.status.publishControlData(); });
             activity.toast("已导入「" + name + "」：" + result.chunks
                     + " 个知识片段，可由本地同义词与关键词检索", false);

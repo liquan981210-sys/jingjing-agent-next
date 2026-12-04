@@ -250,7 +250,7 @@ public final class MainActivity extends Activity {
                 return;
             }
             final Uri documentUri = data.getData();
-            uiOps.execute(() -> files.importKnowledgeDocument(documentUri));
+            chooseKbImportScope(documentUri);
             return;
         }
         if (requestCode == REQ_PICK_MEDIA) {
@@ -329,6 +329,36 @@ public final class MainActivity extends Activity {
     }
 
     // ------------------------------------------------------ 表情手动导入（SAF）
+
+    /** 导入知识前先选房间：聊天召回按房间隔离，导入必须落到某个会话或全局桶。 */
+    private void chooseKbImportScope(final Uri uri) {
+        SharedPreferences p = getSharedPreferences("agent_config", MODE_PRIVATE);
+        final String account = p.getString("wechat_account", "");
+        String raw = p.getString("wechat_allow", "");
+        final java.util.List<String> talkers = new java.util.ArrayList<>();
+        for (String line : raw.split("\n")) {
+            String t = line.trim();
+            if (t.isEmpty()) continue;
+            int bar = t.indexOf('|');
+            String tk = bar >= 0 ? t.substring(bar + 1) : t;
+            if (!tk.isEmpty() && !talkers.contains(tk)) talkers.add(tk);
+        }
+        java.util.List<String> items = new java.util.ArrayList<>();
+        items.add("全局共享桶（不进入任何房间召回）");
+        for (String tk : talkers) items.add("会话：" + tk);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("导入到哪个房间？")
+                .setItems(items.toArray(new String[0]), (d, which) -> {
+                    String scope = "";
+                    if (which > 0) {
+                        String tk = talkers.get(which - 1);
+                        scope = ScopeKey.check(ScopeKey.of(account, tk), tk);
+                    }
+                    final String chosen = scope;
+                    uiOps.execute(() -> files.importKnowledgeDocument(uri, chosen));
+                })
+                .show();
+    }
 
     void result(String id, String text, String error) {
         try {

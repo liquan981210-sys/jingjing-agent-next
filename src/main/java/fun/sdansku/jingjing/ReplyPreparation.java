@@ -69,7 +69,7 @@ final class ReplyPreparation {
                 InboxStore.markSkip(task.inboxId, task.talker, "不在白名单");
                 return false;
             }
-            task.scope = ScopeKey.of(task.account, task.talker);
+            task.scope = task.room != null ? task.room.scope() : ScopeKey.of(task.account, task.talker);
             task.host.status("允许会话正在生成回复");
             task.isVoiceTurn = task.voiceWav != null;
             if (task.isVoiceTurn) {
@@ -113,7 +113,7 @@ final class ReplyPreparation {
                     ? task.chatRule.persona : task.config.persona;
             task.effectiveSend = ChatRuleStore.MODE_AUTO.equals(task.chatRule.mode) ? true
                     : (ChatRuleStore.MODE_PREVIEW.equals(task.chatRule.mode) ? false : task.send);
-            String kb /* 本地知识召回块 */ = KnowledgeStore.recallBlock(task.memory, task.question);
+            String kb /* 本地知识召回块 */ = KnowledgeStore.recallBlock(task.memory, task.question, task.scope);
             task.input = kb + task.memoryOps.recall(task.memory, task.scope, task.question, task.config);
             task.memRef = task.memory;
             task.scopeRef = task.scope;

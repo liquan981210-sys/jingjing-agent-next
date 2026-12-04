@@ -103,6 +103,8 @@ final class ReplyTurn {
     boolean emojiHit /* 本轮表情概率是否命中 */;
     /** 给模型的表情候选描述。 */
     String emojiHint /* 给模型的表情候选描述 */;
+    /** 本轮所属房间（身份与生命周期由注册表统一管理）。 */
+    RoomSession room /* 本轮所属房间 */;
     /** 本轮工具能力与执行入口。 */
     ModelClient.ToolContext toolCtx /* 本轮工具能力与执行入口 */;
     /** 本轮实际发出的 user 内容（含 runtime_context），历史库按原样落盘。 */
@@ -139,12 +141,16 @@ final class ReplyTurn {
     ReplyMemory memoryOps /* 记忆召回与向量处理组件 */;
     /** 本轮SSE首字观察和占位计时器。 */
     ReplyStreaming stream /* 本轮SSE首字观察和占位计时器 */;
-    /** 建立原始身份，不从缓存补齐缺失身份。 */
-    ReplyTurn(ReplyEngine engine, String id /* 当前操作或消息关联标识 */, String account /* 入站微信账号，禁止缓存补齐 */, String talker /* 原始会话目标 */, String sender /* 真实发送者身份 */,
+    /** 建立原始身份，不从缓存补齐缺失身份；scope 一律取自房间。 */
+    ReplyTurn(ReplyEngine engine, RoomSession room /* 本轮所属房间 */, String id /* 当前操作或消息关联标识 */, String sender /* 真实发送者身份 */,
               String question /* 原始用户请求正文 */, long at /* 来源消息单调时钟时刻 */, boolean send /* 入队发送许可 */, String imageData /* 用户图片载荷 */, String voiceWav /* 入站语音载荷 */,
               String voiceTrans /* 微信提供的语音转写 */, long inboxId /* 消息流水标识 */) {
         this.engine = engine; this.context = engine.context;
+        this.room = room;
+        String account /* 房间所属账号 */ = room == null ? "" : room.account();
+        String talker /* 房间会话目标 */ = room == null ? "" : room.talker();
         this.id = id; this.account = account; this.talker = talker; this.sender = sender;
+        this.scope = room == null ? null : room.scope();
         this.question = question; this.at = at; this.send = send; this.imageData = imageData;
         this.voiceWav = voiceWav; this.voiceTrans = voiceTrans; this.inboxId = inboxId;
         this.host = new ReplyBoundaryHost(engine.rawHost, account, talker, sender, at, send);

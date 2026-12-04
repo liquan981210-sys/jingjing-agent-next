@@ -36,24 +36,29 @@ final class KnowledgeStore {
         this.db = db;
     }
 
-    long add(String question, String answer) {
+    /** 写入一条知识；scope 为空串表示历史共享桶（面板手工录入）。 */
+    long add(String question, String answer, String scope) {
         String q = cap(question, MAX_QUESTION, "问题");
         String a = cap(answer, MAX_ANSWER, "答案");
-        ContentValues v = new ContentValues(3);
+        ContentValues v = new ContentValues(4);
         v.put("question", q);
         v.put("answer", a);
         v.put("created", System.currentTimeMillis());
+        v.put("scope", scope == null ? "" : scope.trim());
         return db.getWritableDatabase().insertOrThrow(MemoryStore.KB_TABLE, null, v);
     }
 
-    int delete(long id) {
+    /** 只允许删除本房间的条目：id + scope 双条件，防止跨房间误删。 */
+    int delete(long id, String scope) {
         return db.getWritableDatabase().delete(
-                MemoryStore.KB_TABLE, "id = ?", new String[]{String.valueOf(id)});
+                MemoryStore.KB_TABLE, "id = ? AND scope = ?",
+                new String[]{String.valueOf(id), scope == null ? "" : scope.trim()});
     }
 
-    int count() {
+    int count(String scope) {
         Cursor c = db.getReadableDatabase().rawQuery(
-                "SELECT COUNT(*) FROM " + MemoryStore.KB_TABLE, null);
+                "SELECT COUNT(*) FROM " + MemoryStore.KB_TABLE + " WHERE scope = ?",
+                new String[]{scope == null ? "" : scope.trim()});
         try {
             return c.moveToFirst() ? c.getInt(0) : 0;
         } finally {
@@ -61,12 +66,13 @@ final class KnowledgeStore {
         }
     }
 
-    List<Entry> list(int limit) {
+    List<Entry> list(int limit, String scope) {
         int cap = limit < 1 ? 1 : Math.min(limit, MAX_SCAN);
         List<Entry> out = new ArrayList<>();
         Cursor c = db.getReadableDatabase().rawQuery(
                 "SELECT id,question,answer,created FROM " + MemoryStore.KB_TABLE
-                        + " ORDER BY id DESC LIMIT " + cap, null);
+                        + " WHERE scope = ? ORDER BY id DESC LIMIT " + cap,
+                new String[]{scope == null ? "" : scope.trim()});
         try {
             while (c.moveToNext()) {
                 out.add(new Entry(c.getLong(0), c.getString(1), c.getString(2), c.getLong(3)));
@@ -78,14 +84,14 @@ final class KnowledgeStore {
     }
 
     /** Local synonym-aware retrieval first, with conservative keyword matches as a fallback/supplement. */
-    List<Entry> search(String query, int limit) {
+    List<Entry> search(String query, int limit, String scope) {
         if (query == null || query.trim().isEmpty()) return Collections.emptyList();
-        return KnowledgeSearch.retrieve(query, list(MAX_SCAN), Math.max(1, Math.min(limit, 50)));
+        return KnowledgeSearch.retrieve(query, list(MAX_SCAN, scope), Math.max(1, Math.min(limit, 50)));
     }
 
-    static String recallBlock(MemoryStore memory, String query) {
+    static String recallBlock(MemoryStore memory, String query, String scope) {
         try {
-            List<Entry> hits = new KnowledgeStore(memory).search(query, MAX_HITS);
+            List<Entry> hits = new KnowledgeStore(memory).search(query, MAX_HITS, scope);
             if (hits.isEmpty()) {
                 Log.i(TAG, "kb_recall n=0");
                 return NO_MATCH;

@@ -1,0 +1,258 @@
+/* A fresh, calm companion UI: soft slate surfaces, clear cards and a violet accent. */
+.hx-app {
+  --hx-bg: #f5f7fb;
+  --hx-card: #ffffff;
+  --hx-ink: #20243a;
+  --hx-muted: #636d82;
+  --hx-accent: #6658d3;
+  --hx-accent-soft: rgba(102, 88, 211, .11);
+  --hx-danger: #d95369;
+  --hx-ok: #269a70;
+  --hx-hairline: rgba(35, 43, 75, .085);
+  --hx-radius: 22px;
+  --hx-shadow: 0 12px 34px rgba(41, 48, 91, .075);
+  background: var(--hx-bg);
+  color: var(--hx-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "MiSans", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+}
+
+.hx-app.dark {
+  --hx-bg: #13151d;
+  --hx-card: #1d202b;
+  --hx-ink: #f2f3fb;
+  --hx-muted: #9a9fb2;
+  --hx-accent: #a89bff;
+  --hx-accent-soft: rgba(168, 155, 255, .16);
+  --hx-danger: #ff7d91;
+  --hx-ok: #52c49a;
+  --hx-hairline: rgba(226, 230, 255, .09);
+  --hx-shadow: 0 14px 36px rgba(0, 0, 0, .28);
+}
+
+.hx-app .hx-scroll {
+  padding: 17px 18px 108px;
+  scrollbar-width: none;
+}
+.hx-app .hx-scroll::-webkit-scrollbar { display: none; }
+.hx-app .hx-title { font-size: 30px; font-weight: 680; letter-spacing: -.7px; }
+.hx-app .hx-subtitle { color: var(--hx-muted); font-size: 13px; line-height: 1.55; }
+.hx-app .hx-card {
+  background: var(--hx-card);
+  border: 1px solid var(--hx-hairline);
+  border-radius: 22px;
+  box-shadow: 0 4px 16px rgba(41, 48, 91, .035);
+  margin-bottom: 15px;
+}
+.hx-app.dark .hx-card { box-shadow: 0 5px 18px rgba(0, 0, 0, .13); }
+.hx-app .hx-row { padding: 15px 18px; border-bottom-color: var(--hx-hairline); }
+.hx-app .hx-row-title { font-size: 15px; font-weight: 570; letter-spacing: -.1px; }
+.hx-app .hx-row-sub { color: var(--hx-muted); font-size: 12px; line-height: 1.5; }
+.hx-app .hx-section-label {
+  color: var(--hx-muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .075em;
+  padding: 18px 5px 9px;
+  text-transform: uppercase;
+}
+.hx-app .hx-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 15px;
+  background: var(--hx-card) !important;
+  color: var(--hx-ink) !important;
+  box-shadow: 0 0 0 1px var(--hx-hairline) !important;
+  transition: transform .16s ease, background .16s ease;
+}
+.hx-app .hx-icon-btn:active { transform: scale(.96); }
+.hx-app .hx-pill, .hx-app .hx-tab, .hx-app .jj-tab {
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--hx-card) 76%, var(--hx-bg));
+  color: var(--hx-ink);
+}
+.hx-app .hx-primary, .hx-app .hx-btn-ok, .hx-app .jj-primary-btn {
+  border-radius: 15px;
+  background: var(--hx-accent);
+  color: #fff;
+  font-weight: 620;
+}
+.hx-app.dark .hx-primary, .hx-app.dark .hx-btn-ok, .hx-app.dark .jj-primary-btn { color: #171426; }
+.hx-app .hx-btn-ok.danger {
+  border: 1px solid #231519;
+  background: var(--hx-danger);
+  color: #231519;
+}
+.hx-app.dark .hx-btn-ok.danger { border-color: #171426; color: #171426; }
+.hx-app .hx-input, .hx-app .hx-textarea, .hx-app .hx-search, .hx-app .jj-input, .hx-app .jj-textarea {
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--hx-bg) 78%, var(--hx-card));
+  color: var(--hx-ink);
+}
+.hx-app :is(button, input, textarea, select):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--hx-accent) 74%, transparent);
+  outline-offset: 2px;
+}
+.hx-app .hx-switch:checked, .hx-app .jj-switch:checked { background: var(--hx-accent); }
+.hx-app .hx-nav {
+  left: 15px;
+  right: 15px;
+  bottom: calc(11px + env(safe-area-inset-bottom));
+  height: 62px;
+  padding: 0 8px;
+  border: 1px solid var(--hx-hairline);
+  border-radius: 21px;
+  background: color-mix(in srgb, var(--hx-card) 92%, transparent);
+  box-shadow: var(--hx-shadow);
+}
+.hx-app .hx-nav button { height: 54px; gap: 3px; font-size: 10.5px; }
+.hx-app .hx-nav button.active { color: var(--hx-accent); }
+.hx-app .hx-nav button.active svg { stroke-width: 2.1; }
+.hx-app .hx-toast { border: 1px solid var(--hx-hairline); border-radius: 14px; }
+.hx-app .hx-empty { line-height: 1.65; }
+.hx-app .hx-dialog, .hx-app .hx-sheet { border: 1px solid var(--hx-hairline); box-shadow: var(--hx-shadow); }
+.hx-app .hx-mode-grid button, .hx-app .hx-chip { border-radius: 13px; }
+.hx-app .hx-mode-grid button.active { background: var(--hx-accent-soft); color: var(--hx-accent); }
+.hx-app .hx-chip.active {
+  border: 1px solid var(--hx-accent);
+  background: var(--hx-accent);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--hx-accent) 24%, transparent);
+}
+.hx-app.dark .hx-chip.active { color: #171426; }
+.hx-app.dark .jj-emoji { --emoji-error: var(--hx-danger); }
+
+/* Home: a quiet title row and a distinct connection card establish the first glance. */
+.hx-app .jj-home { padding-top: 19px; }
+.jj-home-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 1px 13px;
+}
+.jj-home-copy { min-width: 0; }
+.jj-home-kicker {
+  margin: 0 0 5px 2px;
+  color: var(--hx-accent);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .13em;
+}
+.jj-home-header .hx-title { padding: 0 0 2px; }
+.jj-home-header .hx-subtitle { margin: 0; }
+.jj-version-pill {
+  flex: 0 0 auto;
+  margin-top: 20px;
+  padding: 7px 10px;
+  border: 1px solid var(--hx-hairline);
+  border-radius: 12px;
+  background: var(--hx-card);
+  color: var(--hx-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.hx-app .jj-status-card {
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--hx-accent) 14%, var(--hx-hairline));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--hx-accent) 7%, var(--hx-card)), var(--hx-card) 62%);
+}
+.hx-app .jj-status-card .hx-banner { align-items: center; min-height: 63px; padding: 17px 19px; }
+.hx-app .jj-status-card .hx-dot { width: 10px; height: 10px; margin: 0; box-shadow: 0 0 0 5px color-mix(in srgb, var(--hx-ok) 13%, transparent); }
+.hx-app .jj-status-card.waiting .hx-dot { box-shadow: 0 0 0 5px rgba(228, 164, 65, .13); }
+.hx-app .jj-status-card .hx-row-title { font-size: 16px; font-weight: 650; }
+.hx-app .jj-status-card .hx-row-sub { margin-top: 5px; }
+.hx-app .jj-home .hx-check-mark { width: 20px; height: 20px; }
+.hx-app .jj-home .hx-check-mark:not(.on) { border-color: color-mix(in srgb, var(--hx-muted) 55%, transparent); }
+
+/* Settings: comfortable card groups without changing any settings behavior. */
+.hx-app .jj-settings-hub > .hx-title { padding-top: 5px; }
+.hx-app .jj-settings-hub > .hx-subtitle { margin-bottom: 17px; }
+.hx-app .jj-subpage { background: var(--hx-bg); }
+.hx-app .jj-subpage > .hx-toolbar {
+  min-height: 56px;
+  padding: 8px 17px 2px;
+  gap: 12px;
+}
+.hx-app .jj-subpage > .hx-toolbar .hx-title { font-size: 19px !important; font-weight: 650; }
+.hx-app .jj-subpage > .hx-scroll { padding-top: 13px; }
+.hx-app .jj-subpage .hx-field { margin-bottom: 15px; }
+.hx-app .jj-subpage .hx-field label { font-size: 12px; font-weight: 560; }
+.hx-app .jj-subpage .hx-slider { accent-color: var(--hx-accent); }
+.hx-app .jj-subpage .jj-group { border: 1px solid var(--hx-hairline); box-shadow: 0 4px 16px rgba(41, 48, 91, .035); }
+
+/* Chat: soft, readable bubbles and a steady composer that keeps the flow intact. */
+.hx-app .jj-chat-view { background: var(--hx-bg); }
+.hx-app .jj-chat-toolbar {
+  min-height: 59px;
+  padding: 9px 16px 7px !important;
+  border-bottom: 1px solid var(--hx-hairline);
+  background: color-mix(in srgb, var(--hx-card) 84%, transparent);
+}
+.hx-app .jj-chat-toolbar .hx-row-title { font-size: 15px; font-weight: 650; }
+.hx-app .jj-chat-toolbar .hx-row-sub { font-size: 11px; }
+.hx-app .jj-chat-scroll {
+  padding: 18px 17px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.jj-message-row { display: flex; width: 100%; }
+.jj-message-row.user { justify-content: flex-end; }
+.jj-message-row.assistant { justify-content: flex-start; }
+.jj-chat-bubble {
+  max-width: 84%;
+  padding: 11px 15px;
+  border: 1px solid var(--hx-hairline);
+  border-radius: 19px;
+  font-size: 15px;
+  line-height: 1.62;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.jj-chat-bubble.assistant {
+  border-top-left-radius: 7px;
+  background: var(--hx-card);
+  color: var(--hx-ink);
+  box-shadow: 0 3px 12px rgba(41, 48, 91, .035);
+}
+.jj-chat-bubble.user {
+  border-color: transparent;
+  border-top-right-radius: 7px;
+  background: var(--hx-accent);
+  color: #fff;
+}
+.hx-app.dark .jj-chat-bubble.user { color: #171426; }
+.hx-app .jj-chat-empty { margin-top: auto !important; margin-bottom: auto; }
+.hx-app .jj-chat-empty > div:first-child { font-size: 19px !important; font-weight: 680 !important; }
+.hx-app .jj-composer-wrap { padding: 10px 13px calc(12px + env(safe-area-inset-bottom)) !important; }
+.hx-app .jj-composer {
+  padding: 11px 13px !important;
+  border-radius: 21px;
+  box-shadow: var(--hx-shadow);
+}
+.hx-app .jj-composer .hx-textarea { min-height: 48px !important; padding: 4px 1px !important; background: transparent; }
+.hx-app .jj-composer .hx-icon-btn[aria-label="发送消息"],
+.hx-app .jj-composer .hx-icon-btn[aria-label="停止生成"] {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 13px;
+  background: var(--hx-accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+.hx-app.dark .jj-composer .hx-icon-btn[aria-label="发送消息"],
+.hx-app.dark .jj-composer .hx-icon-btn[aria-label="停止生成"] { color: #171426 !important; }
+
+@media (min-width: 768px) {
+  .hx-app { border-left: 1px solid var(--hx-hairline); border-right: 1px solid var(--hx-hairline); }
+}
+@media (max-width: 360px) {
+  .hx-app .hx-scroll { padding-left: 14px; padding-right: 14px; }
+  .jj-version-pill { padding: 6px 8px; font-size: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hx-app *, .hx-app *::before, .hx-app *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}

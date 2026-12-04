@@ -57,6 +57,11 @@ final class HookState {
     static ClassLoader loader;
     /** 诊断日志开关（随 cfg 帧下发，默认关）。 */
     static volatile boolean diag=false;
+    /** 下载参数 hook 是否已装。 */
+    static volatile boolean dlWatched=false;
+    /** 已观察过的下载目标路径（去重）。 */
+    static final java.util.Set<String> dlSeen=
+            java.util.Collections.synchronizedSet(new java.util.HashSet<String>());
 
     static Handler main;
 

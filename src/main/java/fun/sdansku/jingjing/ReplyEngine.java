@@ -78,13 +78,23 @@ final class ReplyEngine {
     void enqueue(String id /* 当前操作或消息关联标识 */, String account /* 入站微信账号，禁止缓存补齐 */, String talker /* 原始会话目标 */, String sender /* 真实发送者身份 */,
                  String question /* 原始用户请求正文 */, long at /* 来源消息单调时钟时刻 */, boolean send /* 入队发送许可 */, String imageData /* 用户图片载荷 */,
                  String voiceWav /* 入站语音载荷 */, String voiceTrans /* 微信提供的语音转写 */, boolean waitRecentImage, long inboxId /* 消息流水标识 */) {
+        // 兼容入口：统一从注册表取房间，保证一个 scope 只有一个对象
+        enqueue(RoomRegistry.getOrCreate(account, talker), id, sender, question, at, send,
+                imageData, voiceWav, voiceTrans, waitRecentImage, inboxId);
+    }
+
+    /** 收房间的入队入口：后续各环节都从 room 取身份，不再传裸串。 */
+    void enqueue(RoomSession room /* 本轮所属房间 */, String id /* 当前操作或消息关联标识 */, String sender /* 真实发送者身份 */,
+                 String question /* 原始用户请求正文 */, long at /* 来源消息单调时钟时刻 */, boolean send /* 入队发送许可 */, String imageData /* 用户图片载荷 */,
+                 String voiceWav /* 入站语音载荷 */, String voiceTrans /* 微信提供的语音转写 */, boolean waitRecentImage, long inboxId /* 消息流水标识 */) {
+        final RoomSession r /* 捕获给 worker */ = room != null ? room : RoomRegistry.getOrCreate("", "");
         try {
             jobs.execute(() -> {
                 String img /* 等待得到的用户图片 */ = imageData;
                 if (img == null && waitRecentImage) {
-                    img = awaitRecentImage(talker, sender);
+                    img = awaitRecentImage(r.talker(), sender);
                 }
-                new ReplyTurn(this, id, account, talker, sender, question, at, send, img, voiceWav, voiceTrans, inboxId).run();
+                new ReplyTurn(this, r, id, sender, question, at, send, img, voiceWav, voiceTrans, inboxId).run();
             });
         } catch (RejectedExecutionException e) {
             Log.i(BridgeServer.TAG, "drop: queue_full");
