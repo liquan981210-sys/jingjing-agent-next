@@ -47,6 +47,14 @@ if (o.has("debounceMode")) {
                     ed.putString("wechat_debounce_mode", dm);
                 }
 }
+if (o.has("weatherProvider")) {
+                String wp = o.optString("weatherProvider", "wttr");
+                if ("wttr".equals(wp) || "open-meteo".equals(wp)) ed.putString("wechat_weather_provider", wp);
+}
+if (o.has("weatherKey")) {
+                String wk = o.optString("weatherKey", "").trim();
+                ed.putString("wechat_weather_key", wk.length() > 128 ? wk.substring(0, 128) : wk);
+}
 if (o.has("logLevel")) {
                 int lv = Math.max(0, Math.min(4, o.optInt("logLevel", 2)));
                 ed.putInt("wechat_log_level", lv);

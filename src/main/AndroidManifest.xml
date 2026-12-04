@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fun.sdansku.jingjing" android:versionCode="218" android:versionName="0.9.164-p0">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="fun.sdansku.jingjing" android:versionCode="220" android:versionName="0.9.166-p0">
   <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="35"/>
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>

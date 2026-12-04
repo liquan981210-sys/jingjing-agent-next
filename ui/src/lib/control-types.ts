@@ -108,6 +108,8 @@ export interface ControlData {
     quietEnd?: number;
     webOn?: boolean;
     webDaily?: number;
+    weatherProvider?: string;
+    weatherKeySet?: boolean;
     ambientOn?: boolean;
     ambientLines?: number;
     groupQuoteTrigger?: boolean;

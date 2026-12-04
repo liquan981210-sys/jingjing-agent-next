@@ -319,6 +319,20 @@ export function SettingsHub({
           <SliderRow title="每日联网次数上限" sub="0 表示不限" value={w.webDaily ?? 200} min={0} max={5000} onCommit={(n) => saveConfig({ webDaily: n })} />
           <label className="hx-row">
             <span>
+              <div className="hx-row-title">天气数据源</div>
+              <div className="hx-row-sub">{(w.weatherProvider ?? 'open-meteo') === 'wttr' ? 'wttr.in（免 Key，国外公益服务）' : 'Open-Meteo（免 Key，无需注册）'}</div>
+            </span>
+            <select
+              value={w.weatherProvider ?? 'open-meteo'}
+              onChange={(e) => saveConfig({ weatherProvider: e.target.value })}
+              style={{ border: 0, background: 'transparent', color: 'var(--hx-accent)', fontSize: 13 }}
+            >
+              <option value="open-meteo">Open-Meteo</option>
+              <option value="wttr">wttr.in</option>
+            </select>
+          </label>
+          <label className="hx-row">
+            <span>
               <div className="hx-row-title">群聊上下文</div>
               <div className="hx-row-sub">记住群里没点名我的最近发言，被 @ 时当作背景</div>
             </span>

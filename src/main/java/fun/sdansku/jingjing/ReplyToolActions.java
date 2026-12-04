@@ -214,7 +214,7 @@ final class ReplyToolActions {
                         if (capabilities.webUsed >= ReplyTools.MAX_WEB_PER_TURN) return "本轮查询次数已用尽，请直接用已有信息回答。";
                         if (!WebTools.consume(task.host.prefs())) return "今日联网查询额度已用完，说不清也没关系。";
                         capabilities.webUsed++;
-                        String out /* 收集后的查询结果 */ = "weather".equals(toolName) ? WebTools.weather(arg)
+                        String out /* 收集后的查询结果 */ = "weather".equals(toolName) ? WebTools.weather(arg, task.host.prefs())
                                 : "web_fetch".equals(toolName) ? WebTools.fetch(arg)
                                 : WebTools.search(arg);
                         Log.i(TAG, "tool_web kind=" + toolName + " hit=" + (!out.isEmpty())

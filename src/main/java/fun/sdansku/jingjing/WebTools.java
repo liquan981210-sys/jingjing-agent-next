@@ -60,6 +60,8 @@ final class WebTools {
 
 
     private static final String KEY_ENABLED = "wechat_web_on";
+    /** 天气源：open-meteo（默认，免 key）/ wttr（免 key，英文为主）。 */
+    private static final String KEY_WX_PROVIDER = "wechat_weather_provider";
     private static final String KEY_DAILY = "wechat_web_daily";
     private static final String KEY_DAY_STATE = "wechat_web_day";
 
@@ -147,22 +149,112 @@ final class WebTools {
 
     /** 天气，城市名可为中文或英文。失败返回空串。 */
     static String weather(String city) {
+        return weather(city, null);
+    }
+
+    /**
+     * 天气：按设置选源。和风（QWeather）需要 key，失败或未配置时回退 wttr.in。
+     * 结果按「源 + 城市」缓存，避免切换配置后命中旧源的结果。
+     */
+    static String weather(String city, android.content.SharedPreferences prefs) {
         if (city == null) return "";
         String c = city.trim();
         if (c.isEmpty() || c.length() > MAX_CITY_CHARS) return "";
-        String cached = cached("W|" + c);
+        String provider = prefs == null ? "open-meteo" : prefs.getString(KEY_WX_PROVIDER, "open-meteo");
+        boolean meteo = !"wttr".equals(provider);
+        String cacheKey = (meteo ? "M|" : "W|") + c;
+        String cached = cached(cacheKey);
         if (cached != null) return cached;
+        if (meteo) {
+            String out = weatherOpenMeteo(c);
+            if (!out.isEmpty()) {
+                remember(cacheKey, out);
+                return out;
+            }
+            Log.w(TAG, "weather_openmeteo_fallback city=" + c);
+        }
         try {
             String url = "https://wttr.in/" + URLEncoder.encode(c, "UTF-8")
                     + "?format=j1&lang=zh";
             String body = WebHttp.httpGet(url);
             String out = parseWeather(body, c);
-            if (!out.isEmpty()) remember("W|" + c, out);
+            if (!out.isEmpty()) remember(cacheKey, out);
             return out;
         } catch (Throwable t) {
             Log.w(TAG, "weather_fail " + t.getClass().getSimpleName());
             return "";
         }
+    }
+
+    /** Open-Meteo：geocoding → forecast；慢线路用长超时，失败重试一次。 */
+    private static String weatherOpenMeteo(String city) {
+        String out = weatherOpenMeteoOnce(city);
+        if (out.isEmpty()) {
+            Log.w(TAG, "weather_openmeteo_retry city=" + city);
+            out = weatherOpenMeteoOnce(city);
+        }
+        return out;
+    }
+
+    private static String weatherOpenMeteoOnce(String city) {
+        try {
+            String geoUrl = "https://geocoding-api.open-meteo.com/v1/search?name="
+                    + URLEncoder.encode(city, "UTF-8") + "&count=1&language=zh&format=json";
+            String geoBody = WebHttp.httpGetSlow(geoUrl);
+            if (geoBody == null) return "";
+            JSONArray results = new JSONObject(geoBody).optJSONArray("results");
+            if (results == null || results.length() == 0) return "";
+            JSONObject loc = results.getJSONObject(0);
+            String name = loc.optString("name", city);
+            double lat = loc.optDouble("latitude", Double.NaN);
+            double lon = loc.optDouble("longitude", Double.NaN);
+            if (Double.isNaN(lat) || Double.isNaN(lon)) return "";
+            String url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat
+                    + "&longitude=" + lon
+                    + "&current=temperature_2m,apparent_temperature,weather_code"
+                    + "&daily=temperature_2m_max,temperature_2m_min"
+                    + "&timezone=auto&forecast_days=1";
+            String body = WebHttp.httpGetSlow(url);
+            if (body == null) return "";
+            JSONObject root = new JSONObject(body);
+            JSONObject cur = root.optJSONObject("current");
+            if (cur == null) return "";
+            StringBuilder sb = new StringBuilder();
+            sb.append(name).append("：").append(wmoZh(cur.optInt("weather_code", -1)));
+            double t = cur.optDouble("temperature_2m", Double.NaN);
+            if (!Double.isNaN(t)) sb.append("，").append(Math.round(t)).append("℃");
+            double feels = cur.optDouble("apparent_temperature", Double.NaN);
+            if (!Double.isNaN(feels)) sb.append("（体感 ").append(Math.round(feels)).append("℃）");
+            JSONObject daily = root.optJSONObject("daily");
+            if (daily != null) {
+                JSONArray max = daily.optJSONArray("temperature_2m_max");
+                JSONArray min = daily.optJSONArray("temperature_2m_min");
+                if (max != null && min != null && max.length() > 0 && min.length() > 0) {
+                    sb.append("；今日 ").append(Math.round(min.optDouble(0)))
+                            .append("~").append(Math.round(max.optDouble(0))).append("℃");
+                }
+            }
+            return sb.toString();
+        } catch (Throwable t) {
+            Log.w(TAG, "weather_openmeteo_fail " + t.getClass().getSimpleName());
+            return "";
+        }
+    }
+
+    /** WMO 天气代码转中文。 */
+    private static String wmoZh(int code) {
+        if (code == 0) return "晴";
+        if (code == 1) return "大部晴朗";
+        if (code == 2) return "多云";
+        if (code == 3) return "阴";
+        if (code == 45 || code == 48) return "雾";
+        if (code >= 51 && code <= 57) return "毛毛雨";
+        if (code >= 61 && code <= 67) return "雨";
+        if (code >= 71 && code <= 77) return "雪";
+        if (code >= 80 && code <= 82) return "阵雨";
+        if (code == 85 || code == 86) return "阵雪";
+        if (code >= 95) return "雷暴";
+        return "未知";
     }
 
     private static String parseWeather(String body, String city) {

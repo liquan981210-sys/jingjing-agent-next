@@ -26,6 +26,8 @@ final class WebFetchGuard {
         ALLOWED_HOSTS.put("cn.bing.com", Boolean.TRUE);
         ALLOWED_HOSTS.put("www.bing.com", Boolean.TRUE);
         ALLOWED_HOSTS.put("wttr.in", Boolean.TRUE);
+        ALLOWED_HOSTS.put("api.open-meteo.com", Boolean.TRUE);
+        ALLOWED_HOSTS.put("geocoding-api.open-meteo.com", Boolean.TRUE);
     }
 
         static final int FETCH_MAX_URL_CHARS = 2_000;

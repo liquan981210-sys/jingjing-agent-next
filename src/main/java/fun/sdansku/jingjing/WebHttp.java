@@ -120,6 +120,12 @@ final class WebHttp {
      * @return null 表示被策略拒（调用方按「查不到」处理）；非 200 也返回 HttpResult 以便读 Location。
      */
     static HttpResult httpRequest(String rawUrl, String accept, boolean strictHost) throws Exception {
+        return httpRequest(rawUrl, accept, strictHost, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS);
+    }
+
+    /** 慢线路（如 Open-Meteo 部分出口）用更长超时。 */
+    static HttpResult httpRequest(String rawUrl, String accept, boolean strictHost,
+                                  int connectMs, int readMs) throws Exception {
         URL url = new URL(rawUrl);
         if (!"https".equalsIgnoreCase(url.getProtocol())) return null;
         String host = url.getHost();
@@ -138,8 +144,8 @@ final class WebHttp {
         InputStream in = null;
         try {
             conn = (HttpsURLConnection) url.openConnection();
-            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
+            conn.setConnectTimeout(connectMs);
+            conn.setReadTimeout(readMs);
             conn.setInstanceFollowRedirects(false);
             conn.setRequestProperty("User-Agent", DESKTOP_UA);
             conn.setRequestProperty("Accept-Language", "zh-CN,zh;q=0.9");
@@ -187,6 +193,13 @@ final class WebHttp {
     /** search/weather 用的窄口：只认 WebFetchGuard.ALLOWED_HOSTS，UTF-8。 */
     static String httpGet(String rawUrl) throws Exception {
         HttpResult r = httpRequest(rawUrl, "text/html,application/json;q=0.9,*/*;q=0.8", true);
+        if (r == null || r.code != 200 || r.body == null) return null;
+        return new String(r.body, "UTF-8");
+    }
+
+    /** 天气这类慢接口：连接 10s、读取 12s。 */
+    static String httpGetSlow(String rawUrl) throws Exception {
+        HttpResult r = httpRequest(rawUrl, "application/json", true, 10_000, 12_000);
         if (r == null || r.code != 200 || r.body == null) return null;
         return new String(r.body, "UTF-8");
     }

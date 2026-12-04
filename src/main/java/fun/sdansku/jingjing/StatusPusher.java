@@ -83,6 +83,8 @@ final class StatusPusher {
                         .put("quietEnd", p.getInt("wechat_quiet_end", 8))
                         .put("webOn", p.getBoolean("wechat_web_on", true))
                         .put("webDaily", p.getInt("wechat_web_daily", 200))
+                        .put("weatherProvider", p.getString("wechat_weather_provider", "open-meteo"))
+                        .put("weatherKeySet", !p.getString("wechat_weather_key", "").trim().isEmpty())
                         .put("ambientOn", p.getBoolean("wechat_ambient_on", true))
                         .put("ambientLines", p.getInt("wechat_ambient_lines", 8))
                         .put("groupQuoteTrigger", p.getBoolean("wechat_group_quote_trigger", false))
