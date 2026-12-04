@@ -83,6 +83,7 @@ src/main/java/fun/sdansku/jingjing/
 - [docs/03-工具与权限.md](docs/03-工具与权限.md)：工具表、分组、管理员分级
 - [docs/04-文档收发.md](docs/04-文档收发.md)：发送链路与接收现实
 - [docs/05-诊断与构建.md](docs/05-诊断与构建.md)：日志开关、离线构建、版本适配
+- [docs/06-房间隔离.md](docs/06-房间隔离.md)：一个会话一个房间、知识库按 scope、面板群聊窗口
 
 ## 安全边界（有意为之）
 
